@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS users (id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, role TEXT NOT NULL CHECK (role IN ('admin','doctor','staff','lab_technician')), password_hash TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS patients (id BIGSERIAL PRIMARY KEY, patient_code TEXT UNIQUE NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, gender TEXT, date_of_birth DATE, address TEXT, blood_group TEXT, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS appointments (id BIGSERIAL PRIMARY KEY, patient_id BIGINT REFERENCES patients(id), doctor_name TEXT NOT NULL, appointment_at TIMESTAMPTZ NOT NULL, status TEXT DEFAULT 'scheduled');
+CREATE TABLE IF NOT EXISTS lab_tests (id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL, price NUMERIC(10,2) DEFAULT 0, active BOOLEAN DEFAULT true);
+CREATE TABLE IF NOT EXISTS lab_orders (id BIGSERIAL PRIMARY KEY, patient_id BIGINT REFERENCES patients(id), status TEXT DEFAULT 'pending', ordered_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS lab_results (id BIGSERIAL PRIMARY KEY, order_id BIGINT REFERENCES lab_orders(id), test_id BIGINT REFERENCES lab_tests(id), result TEXT, reference_range TEXT, verified_by TEXT, verified_at TIMESTAMPTZ);
+CREATE TABLE IF NOT EXISTS invoices (id BIGSERIAL PRIMARY KEY, patient_id BIGINT REFERENCES patients(id), total NUMERIC(10,2) DEFAULT 0, status TEXT DEFAULT 'unpaid', created_at TIMESTAMPTZ DEFAULT now());
+INSERT INTO lab_tests (name, price) SELECT * FROM (VALUES ('Complete Blood Count', 350), ('Blood Glucose', 100), ('Liver Function Test', 800), ('Urine Routine', 150)) AS v(name, price) WHERE NOT EXISTS (SELECT 1 FROM lab_tests);

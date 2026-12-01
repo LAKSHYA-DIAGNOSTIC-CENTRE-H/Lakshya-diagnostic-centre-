@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bithoor_hospital
+      POSTGRES_USER: hospital
+      POSTGRES_PASSWORD: hospital
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./server/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+  api:
+    build: ./server
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://hospital:hospital@db:5432/bithoor_hospital
+    ports:
+      - "4000:4000"
+    depends_on: [db]
+  web:
+    build: ./client
+    ports:
+      - "5173:5173"
+    depends_on: [api]
+volumes:
+  postgres_data:
